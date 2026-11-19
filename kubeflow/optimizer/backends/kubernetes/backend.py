@@ -249,7 +249,7 @@ class KubernetesBackend(RuntimeBackend):
         if pod_name is None:
             raise RuntimeError(
                 f"Failed to get the OptimizationJob logs: no pod found for step {step} "
-                f"in trial {trial_name}"
+                f"in trial {trial_name} of OptimizationJob {self.namespace}/{name}"
             )
 
         container_name = constants.METRICS_COLLECTOR_CONTAINER
