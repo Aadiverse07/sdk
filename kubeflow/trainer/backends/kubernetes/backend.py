@@ -459,7 +459,10 @@ class KubernetesBackend(RuntimeBackend):
                 pod_name = c.pod_name
                 break
         if pod_name is None:
-            return
+            raise RuntimeError(
+                f"Failed to get the TrainJob logs: no pod found for step {step} "
+                f"in {self.namespace}/{name}"
+            )
 
         # Remove the number for the node step.
         container_name = re.sub(r"-\d+$", "", step)

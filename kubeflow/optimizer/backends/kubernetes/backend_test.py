@@ -726,10 +726,10 @@ def test_list_jobs(optimizer_backend, test_case):
             expected_output=[],
         ),
         TestCase(
-            name="pod_name is None returns no logs",
-            expected_status=SUCCESS,
+            name="pod_name is None raises RuntimeError",
+            expected_status=FAILED,
             config={"name": BASIC_OPTIMIZATION_JOB_NAME, "pending_pod": True},
-            expected_output=[],
+            expected_error=RuntimeError,
         ),
         TestCase(
             name="timeout error when getting job logs",

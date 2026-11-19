@@ -1656,11 +1656,31 @@ def test_list_jobs(kubernetes_backend, test_case):
             config={"name": BASIC_TRAIN_JOB_NAME, "namespace": FAIL_LOGS},
             expected_error=RuntimeError,
         ),
+        TestCase(
+            name="pod pending returns no pod raises RuntimeError",
+            expected_status=FAILED,
+            config={"name": BASIC_TRAIN_JOB_NAME, "pending_pod": True},
+            expected_error=RuntimeError,
+        ),
     ],
 )
 def test_get_job_logs(kubernetes_backend, test_case):
     """Test KubernetesBackend.get_job_logs with basic success path."""
     print("Executing test:", test_case.name)
+
+    if test_case.config.get("pending_pod"):
+        original_get_job = kubernetes_backend.get_job
+
+        def mock_get_job(name):
+            job = original_get_job(name)
+            for step in job.steps:
+                if step.name == "node-0":
+                    step.status = constants.POD_PENDING
+                    step.pod_name = None
+            return job
+
+        kubernetes_backend.get_job = mock_get_job
+
     try:
         kubernetes_backend.namespace = test_case.config.get("namespace", DEFAULT_NAMESPACE)
         logs = kubernetes_backend.get_job_logs(test_case.config.get("name"))
